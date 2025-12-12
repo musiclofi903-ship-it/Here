@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Do Not Panic</title>
+<style>
+  :root{--bg:#000;--accent:#ff2b2b;--green:#0f0}
+  html,body{height:100%;margin:0;background:var(--bg);color:#fff;font-family:Inter,system-ui,monospace}
+  .wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .overlay{
+    position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,.8));
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center
+  }
+  h1{font-size:2rem;letter-spacing:1px;margin:0 0 10px;color:var(--accent)}
+  p{margin:0 0 20px;opacity:.9}
+  .btn{
+    background:transparent;border:2px solid #fff;padding:12px 22px;border-radius:10px;color:#fff;font-weight:700;
+    cursor:pointer;font-size:1rem;backdrop-filter: blur(4px)
+  }
+  .status{font-family:monospace;color:#fff;font-size:18px;opacity:.0;transition:opacity .6s}
+  .status.visible{opacity:1}
+  .scare {
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 40%, rgba(255,0,0,.08), rgba(0,0,0,.9));
+    transform:scale(1);opacity:0;transition:opacity .15s}
+  .scare.show{opacity:1}
+  .face{
+    width:100vmin;height:100vmin;max-width:1400px;max-height:1400px;
+    filter:contrast(1.3) saturate(1.2); transform-origin:center;
+    animation:pop .12s linear 0s 1;
+  }
+  @keyframes pop{0%{transform:scale(.9)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .glitch{
+    position:absolute;bottom:8vh;left:50%;transform:translateX(-50%);font-family:monospace;
+    font-size:clamp(18px,3vw,28px);letter-spacing:2px;color:#fff;
+    mix-blend-mode:screen;
+  }
+  .reveal{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    background:linear-gradient(180deg, rgba(0,0,0,.95), rgba(0,0,0,.98));color:#fff;padding:20px;
+    text-align:center;gap:12px;opacity:0;pointer-events:none;transition:opacity .4s
+  }
+  .reveal.show{opacity:1;pointer-events:auto}
+  .reveal h2{color:var(--green);margin:0;font-size:1.6rem}
+  .small{opacity:.85;font-size:0.95rem}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="overlay" id="overlay">
+    <h1>SYSTEM NOTICE</h1>
+    <p>Tap the screen to continue — this page requires interaction.</p>
+    <button class="btn" id="startBtn">Tap to continue</button>
+    <p style="font-size:12px;margin-top:12px;opacity:.7">This is a harmless prank — use responsibly.</p>
+  </div>
+
+  <div style="position:absolute;top:10vh;left:10vw;right:10vw;text-align:center">
+    <div id="status1" class="status">Initializing...</div>
+    <div id="status2" class="status">Analyzing environment...</div>
+    <div id="status3" class="status">Warning: anomaly detected</div>
+  </div>
+
+  <div class="scare" id="scare">
+    <svg class="face" viewBox="0 0 500 500">
+      <rect width="100%" height="100%" fill="#000"/>
+      <ellipse cx="250" cy="250" rx="210" ry="220" fill="#fff"/>
+      <ellipse cx="170" cy="200" rx="38" ry="58" fill="#000"/>
+      <ellipse cx="330" cy="200" rx="38" ry="58" fill="#000"/>
+      <rect x="160" y="170" width="18" height="70" fill="#fff" rx="9" transform="rotate(-8 169 210)"/>
+      <rect x="322" y="170" width="18" height="70" fill="#fff" rx="9" transform="rotate(8 331 210)"/>
+      <path d="M130,330 C170,390 330,390 370,330 C330,360 170,360 130,330 Z" fill="#000"/>
+      <path d="M120 120 C150 140 160 100 200 130" stroke="#ff4b4b" stroke-width="3" fill="none"/>
+      <path d="M380 140 C350 160 340 120 300 150" stroke="#ff4b4b" stroke-width="3" fill="none"/>
+    </svg>
+  </div>
+
+  <div class="glitch" id="glitch"></div>
+
+  <!-- UPDATED REVEAL -->
+  <div class="reveal" id="reveal">
+    <h2>PRANK BY ANKIT BANA 👿</h2>
+    <p class="small">Relax — nothing was hacked. This was just a scare for fun.</p>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn" id="again">Play again</button>
+      <button class="btn" id="share" title="Copy link">Copy link</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const config = {
+  soundEnabled: true,
+  buildTimes: [800, 1800, 3000],
+  jumpDelay: 4000,
+  scareDuration: 2500
+};
+
+function playScream() {
+  if (!config.soundEnabled) return;
+  const ctx = new (window.AudioContext||window.webkitAudioContext)();
+  const gain = ctx.createGain();
+  gain.gain.value = 0.0001;
+  gain.connect(ctx.destination);
+  const o = ctx.createOscillator();
+  o.type='sawtooth'; o.frequency.value=140;
+  o.connect(gain); o.start();
+  const now = ctx.currentTime;
+  gain.gain.exponentialRampToValueAtTime(0.8, now+0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now+1);
+  setTimeout(()=>{o.stop();ctx.close();},1100);
+}
+
+const overlay=document.getElementById('overlay');
+const startBtn=document.getElementById('startBtn');
+const status1=document.getElementById('status1');
+const status2=document.getElementById('status2');
+const status3=document.getElementById('status3');
+const scare=document.getElementById('scare');
+const glitch=document.getElementById('glitch');
+const reveal=document.getElementById('reveal');
+const again=document.getElementById('again');
+const share=document.getElementById('share');
+
+function showStatus(el,text,delay){setTimeout(()=>{el.textContent=text;el.classList.add('visible');},delay);}
+function doGlitchText(text,ttl=1500){
+  glitch.textContent=text;glitch.style.opacity=1;
+  let t0=Date.now();
+  let id=setInterval(()=>{
+    if(Date.now()-t0>ttl){clearInterval(id);glitch.style.opacity=0;return;}
+    glitch.style.transform=`translate(${(Math.random()-0.5)*6}px,0) skew(${(Math.random()-0.5)*4}deg)`;
+  },60);
+}
+
+function startSequence(){
+  overlay.style.opacity=0;
+  setTimeout(()=>overlay.style.display='none',250);
+
+  showStatus(status1,'Initializing...',config.buildTimes[0]);
+  showStatus(status2,'Analyzing sensors...',config.buildTimes[1]);
+  showStatus(status3,'Anomaly detected',config.buildTimes[2]);
+
+  setTimeout(()=>doGlitchText('3'), config.buildTimes[2]-200);
+  setTimeout(()=>doGlitchText('2'), config.buildTimes[2]-80);
+  setTimeout(()=>doGlitchText('1'), config.buildTimes[2]+80);
+
+  setTimeout(()=>{
+    scare.classList.add('show');
+    playScream();
+    doGlitchText('ERROR',1600);
+    setTimeout(()=>{scare.classList.remove('show');reveal.classList.add('show');},config.scareDuration);
+  },config.jumpDelay);
+}
+
+startBtn.onclick=startSequence;
+again.onclick=()=>location.reload();
+share.onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(location.href);
+    share.textContent='Copied!';
+    setTimeout(()=>share.textContent='Copy link',1500);
+  }catch{share.textContent='Failed';setTimeout(()=>share.textContent='Copy link',1500);}
+};
+</script>
+</body>
+</html>
